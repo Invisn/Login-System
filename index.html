@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>BloxRig — Sign in</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <!-- Poppins font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- GSAP (cursor) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <style>
+    :root{
+      --bg:#0c0c0c; --panel:#111; --ink:#000; --paper:#fff;
+      --muted:#8f8f8f; --line:#1e1e1e; --brand:#ffffff;
+      --accent:#000; --accentInv:#fff;
+      --radius:16px; --fast:.18s; --slow:.35s;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--paper);
+      font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Layout */
+    .wrap{min-height:100svh; display:grid; place-items:center; padding:32px}
+    .card{
+      width:min(880px, 94vw); display:grid; grid-template-columns:1.1fr .9fr; gap:40px;
+      background:linear-gradient(180deg,#111 0%, #0f0f0f 100%);
+      border:1px solid var(--line); border-radius:var(--radius);
+      box-shadow:0 30px 90px rgba(0,0,0,.6);
+      overflow:hidden; opacity:0; transform:translateY(12px) scale(.98);
+      animation:cardIn var(--slow) ease forwards;
+    }
+    @keyframes cardIn{to{opacity:1; transform:translateY(0) scale(1)}}
+
+    .brand{
+      padding:28px; border-right:1px solid var(--line);
+      display:flex; flex-direction:column; justify-content:space-between;
+      gap:24px;
+    }
+    .logoRow{display:flex; align-items:center; gap:12px}
+    .logo{width:42px;height:42px; background:#fff; color:#000; border-radius:8px; display:grid; place-items:center; font-weight:800}
+    .h1{font-size:34px; font-weight:700; margin:0}
+    .tag{color:var(--muted); font-size:14px; margin:4px 0 16px}
+
+    .feat{list-style:none; margin:0; padding:0; display:grid; gap:8px; color:#d8d8d8; font-size:14px}
+    .footNote{color:#6f6f6f; font-size:12px}
+
+    .panel{padding:28px}
+
+    .title{font-size:22px; font-weight:700; margin:0 0 6px}
+    .muted{color:#a9a9a9; font-size:14px; margin:0 0 18px}
+
+    .field{margin-bottom:14px}
+    .label{font-size:12px; color:#a9a9a9; margin-bottom:6px}
+    .inputWrap{
+      display:flex; align-items:center; gap:10px;
+      background:#0a0a0a; border:1px solid #2a2a2a; border-radius:12px; padding:12px 14px;
+      transition:border var(--fast) ease, background var(--fast) ease;
+    }
+    .inputWrap:focus-within{border-color:#fff}
+    input{
+      appearance:none; background:transparent; border:0; outline:none; color:#fff; font:inherit; width:100%;
+    }
+    input::placeholder{color:#777}
+    .error{color:#ff9a9a; min-height:16px; font-size:12px; padding-top:6px}
+
+    .btn{
+      appearance:none; border:1px solid #2a2a2a; background:#fff; color:#000; font-weight:700;
+      border-radius:12px; padding:12px 18px; width:100%; cursor:pointer;
+      transition:transform var(--fast) ease, background var(--fast) ease, color var(--fast) ease, border var(--fast) ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn:active{transform:translateY(0) scale(.99)}
+    .btnGhost{background:transparent; color:#fff}
+
+    .row{display:flex; gap:10px}
+    .hidden{display:none !important}
+
+    /* Code input boxes */
+    .codeGrid{display:grid; grid-template-columns:repeat(6, 1fr); gap:10px; margin:12px 0}
+    .codeGrid input{
+      text-align:center; font-size:20px; padding:12px 0; border:1px solid #2a2a2a; border-radius:12px; background:#0a0a0a;
+      transition:border var(--fast) ease;
+    }
+    .codeGrid input:focus{border-color:#fff}
+
+    /* Dashboard */
+    .dash{display:none; padding:28px}
+    .dash.show{display:block}
+    .dashTop{display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:16px}
+    .simpleBtn{border:1px solid #2a2a2a; background:transparent; color:#fff; padding:10px 14px; border-radius:12px; cursor:pointer}
+    .simpleBtn:hover{background:#121212}
+
+    /* Cursor */
+    .target-cursor-wrapper{position:fixed; top:0; left:0; pointer-events:none; z-index:9999; width:0; height:0}
+    .target-cursor-dot{position:absolute; width:8px; height:8px; background:#fff; border-radius:50%; transform:translate(-50%,-50%)}
+    .target-cursor-corner{position:absolute; width:12px; height:12px; border:3px solid #fff; opacity:.9}
+    .corner-tl{border-right:none;border-bottom:none; transform:translate(-18px,-18px)}
+    .corner-tr{border-left:none;border-bottom:none; transform:translate(6px,-18px)}
+    .corner-br{border-left:none;border-top:none; transform:translate(6px,6px)}
+    .corner-bl{border-right:none;border-top:none; transform:translate(-18px,6px)}
+    .cursor-target{position:relative}
+
+    @media (max-width:960px){
+      .card{grid-template-columns:1fr}
+      .brand{border-right:0; border-bottom:1px solid var(--line)}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" id="authCard">
+      <aside class="brand">
+        <div>
+          <div class="logoRow">
+            <div class="logo">BR</div>
+            <h1 class="h1">BloxRig</h1>
+          </div>
+          <p class="tag">Classic black & white. Smooth. Easy.</p>
+          <ul class="feat">
+            <li>• Email code sign-in (no passwords)</li>
+            <li>• Fast, minimal UI</li>
+            <li>• Optional cursor flair</li>
+          </ul>
+        </div>
+        <div class="footNote">© BloxRig</div>
+      </aside>
+
+      <div class="panel">
+        <h2 class="title">Sign in</h2>
+        <p class="muted">We’ll email you a 6-digit code.</p>
+
+        <!-- Step 1: email -->
+        <form id="emailForm" novalidate>
+          <div class="field">
+            <div class="label">Email</div>
+            <div class="inputWrap">
+              <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required/>
+            </div>
+            <div class="error" id="emailErr"></div>
+          </div>
+
+          <div class="field">
+            <div class="label">Affiliate / Invite (optional)</div>
+            <div class="inputWrap">
+              <input id="aff" type="text" placeholder="creator-code" maxlength="24"/>
+            </div>
+          </div>
+
+          <button class="btn cursor-target" id="sendBtn" type="submit">Send Code</button>
+        </form>
+
+        <!-- Step 2: code -->
+        <form id="codeForm" class="hidden" novalidate>
+          <div class="label">Enter code sent to <span id="sentTo" style="font-weight:600"></span></div>
+          <div class="codeGrid" id="codeGrid">
+            <input inputmode="numeric" maxlength="1" />
+            <input inputmode="numeric" maxlength="1" />
+            <input inputmode="numeric" maxlength="1" />
+            <input inputmode="numeric" maxlength="1" />
+            <input inputmode="numeric" maxlength="1" />
+            <input inputmode="numeric" maxlength="1" />
+          </div>
+          <div class="row">
+            <button class="btn cursor-target" type="submit" id="verifyBtn">Verify & Continue</button>
+            <button class="btn btnGhost cursor-target" type="button" id="backBtn">Back</button>
+          </div>
+          <div class="error" id="codeErr"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="dash" id="dashboard">
+      <div class="dashTop">
+        <div style="font-weight:700">BloxRig</div>
+        <button class="simpleBtn cursor-target" id="logoutBtn">Log out</button>
+      </div>
+      <h2 style="margin-top:0">Welcome, <span id="who"></span> 👋</h2>
+      <p>You're signed in with email code auth. Enjoy the clean vibe.</p>
+      <button class="simpleBtn cursor-target">Primary Action</button>
+    </section>
+  </div>
+
+  <!-- Target Cursor -->
+  <div id="targetCursor" class="target-cursor-wrapper">
+    <div id="cursorDot" class="target-cursor-dot"></div>
+    <div class="target-cursor-corner corner-tl"></div>
+    <div class="target-cursor-corner corner-tr"></div>
+    <div class="target-cursor-corner corner-br"></div>
+    <div class="target-cursor-corner corner-bl"></div>
+  </div>
+
+  <script>
+    // ---------- helpers ----------
+    const $ = (q) => document.querySelector(q);
+    const $$ = (q) => Array.from(document.querySelectorAll(q));
+    function isValidEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    async function getIP(){
+      try{ const r = await fetch('https://api.ipify.org?format=json',{cache:'no-store'}); const j=await r.json(); return j.ip || null; }
+      catch{ return null; }
+    }
+    function fadeSwap(hideEl, showEl){
+      hideEl.style.transition = showEl.style.transition = 'opacity .25s ease, transform .25s ease';
+      hideEl.style.opacity = 1; showEl.style.opacity = 0; showEl.classList.remove('hidden');
+      requestAnimationFrame(()=>{
+        hideEl.style.opacity = .0; hideEl.style.transform = 'translateY(6px)';
+        showEl.style.opacity = 1; showEl.style.transform = 'translateY(0)';
+        hideEl.addEventListener('transitionend', () => hideEl.classList.add('hidden'), { once:true });
+      });
+    }
+
+    // ---------- elements ----------
+    const emailForm = $('#emailForm');
+    const codeForm  = $('#codeForm');
+    const emailInput= $('#email');
+    const affInput  = $('#aff');
+    const emailErr  = $('#emailErr');
+    const codeErr   = $('#codeErr');
+    const sendBtn   = $('#sendBtn');
+    const verifyBtn = $('#verifyBtn');
+    const backBtn   = $('#backBtn');
+    const sentTo    = $('#sentTo');
+    const dash      = $('#dashboard');
+    const authCard  = $('#authCard');
+    const who       = $('#who');
+    const logoutBtn = $('#logoutBtn');
+
+    // ---------- step 1: request code ----------
+    emailForm.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      emailErr.textContent = '';
+      const email = emailInput.value.trim();
+      const aff   = affInput.value.trim() || null;
+      if(!email || !isValidEmail(email)){ emailErr.textContent='Enter a valid email.'; emailInput.focus(); return; }
+
+      sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
+      try{
+        const r = await fetch('/api/login', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ email, code: aff })
+        });
+        const j = await r.json();
+        if(!j.ok) throw new Error(j.error || 'send_failed');
+
+        // show code form
+        sentTo.textContent = email;
+        const inputs = $$('#codeGrid input');
+        inputs.forEach(i=>{ i.value=''; });
+        fadeSwap(emailForm, codeForm);
+        inputs[0].focus();
+      }catch(err){
+        emailErr.textContent = 'Could not send code. Check email or try again.';
+        console.error(err);
+      }finally{
+        sendBtn.disabled = false; sendBtn.textContent = 'Send Code';
+      }
+    });
+
+    // code inputs UX
+    $$('#codeGrid input').forEach((el, idx, arr)=>{
+      el.addEventListener('input', ()=>{
+        el.value = el.value.replace(/[^0-9]/g,'');
+        if(el.value && idx < arr.length-1) arr[idx+1].focus();
+      });
+      el.addEventListener('keydown', (e)=>{
+        if(e.key === 'Backspace' && !el.value && idx>0) arr[idx-1].focus();
+      });
+    });
+
+    backBtn.addEventListener('click', ()=>{
+      fadeSwap(codeForm, emailForm);
+      emailInput.focus();
+    });
+
+    // ---------- step 2: verify code ----------
+    codeForm.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      codeErr.textContent = '';
+      const email = sentTo.textContent;
+      const code  = $$('#codeGrid input').map(i=>i.value).join('');
+      if(code.length !== 6){ codeErr.textContent='Enter the 6-digit code.'; return; }
+
+      verifyBtn.disabled = true; verifyBtn.textContent = 'Verifying…';
+      try{
+        const r = await fetch('/api/verify-code', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ email, code })
+        });
+        const j = await r.json();
+        if(!j.ok){
+          const map = {invalid_code:'That code is incorrect.', expired:'Code expired. Request a new one.', too_many_attempts:'Too many attempts. Request a new code.'};
+          codeErr.textContent = map[j.error] || 'Could not verify code.';
+          return;
+        }
+
+        // Track IP -> email
+        const ip = await getIP();
+        if(ip){
+          try{
+            await fetch('/api/track-ip', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, ip }) });
+          }catch{}
+        }
+
+        // Enter dashboard
+        who.textContent = email;
+        authCard.classList.add('hidden');
+        dash.classList.add('show');
+        localStorage.setItem('bloxrig_session', JSON.stringify({ email }));
+      }catch(err){
+        console.error(err);
+        codeErr.textContent = 'Verification failed. Try again.';
+      }finally{
+        verifyBtn.disabled = false; verifyBtn.textContent = 'Verify & Continue';
+      }
+    });
+
+    // try auto-login (by IP mapping from server)
+    (async function restore(){
+      const sess = JSON.parse(localStorage.getItem('bloxrig_session') || 'null');
+      if(sess?.email){ who.textContent = sess.email; authCard.classList.add('hidden'); dash.classList.add('show'); return; }
+      const ip = await getIP();
+      if(ip){
+        try{
+          const r = await fetch(`/api/auto-login?ip=${encodeURIComponent(ip)}`); const j = await r.json();
+          if(j.ok && j.email){ who.textContent = j.email; authCard.classList.add('hidden'); dash.classList.add('show'); localStorage.setItem('bloxrig_session', JSON.stringify({ email: j.email })); }
+        }catch{}
+      }
+    })();
+
+    logoutBtn.addEventListener('click', ()=>{
+      localStorage.removeItem('bloxrig_session');
+      location.reload();
+    });
+
+    // ---------- Minimal white cursor with snapping corners ----------
+    (function TargetCursor({ targetSelector='.cursor-target', spinDuration=2, hideDefaultCursor=true } = {}){
+      const cursor = document.getElementById('targetCursor');
+      const dot = document.getElementById('cursorDot');
+      const corners = cursor.querySelectorAll('.target-cursor-corner');
+      const cns = { borderWidth:3, cornerSize:12, parallaxStrength:0.00005 };
+      if(!cursor) return;
+
+      const orig = document.body.style.cursor;
+      if(hideDefaultCursor) document.body.style.cursor = 'none';
+      gsap.set(cursor,{xPercent:-50,yPercent:-50,x:innerWidth/2,y:innerHeight/2});
+      let spinTl = gsap.timeline({repeat:-1}).to(cursor,{rotation:'+=360',duration:spinDuration,ease:'none'});
+      const move=(x,y)=>gsap.to(cursor,{x,y,duration:.1,ease:'power3.out'});
+      const mm=(e)=>move(e.clientX,e.clientY); window.addEventListener('mousemove',mm);
+      window.addEventListener('mousedown',()=>{ gsap.to(dot,{scale:.7,duration:.18}); gsap.to(cursor,{scale:.95,duration:.18}); });
+      window.addEventListener('mouseup',()=>{ gsap.to(dot,{scale:1,duration:.18}); gsap.to(cursor,{scale:1,duration:.18}); });
+
+      function updateCorners(t,mx,my){
+        const r=t.getBoundingClientRect(), c=cursor.getBoundingClientRect(); const cx=c.left+c.width/2, cy=c.top+c.height/2;
+        const s=cns.cornerSize, b=cns.borderWidth; let off=[{x:r.left-cx-b,y:r.top-cy-b},{x:r.right-cx+b-s,y:r.top-cy-b},{x:r.right-cx+b-s,y:r.bottom-cy+b-s},{x:r.left-cx-b,y:r.bottom-cy+b-s}];
+        if(mx!==undefined&&my!==undefined){ const tx=r.left+r.width/2, ty=r.top+r.height/2, dx=(mx-tx)*cns.parallaxStrength, dy=(my-ty)*cns.parallaxStrength; off=off.map(o=>({x:o.x+dx,y:o.y+dy})); }
+        const tl=gsap.timeline(); corners.forEach((corner,i)=>tl.to(corner,{x:off[i].x,y:off[i].y,duration:.2,ease:'power2.out'},0));
+      }
+      function enter(t){
+        gsap.killTweensOf(cursor,'rotation'); spinTl.pause(); gsap.set(cursor,{rotation:0}); updateCorners(t);
+        const onMove=(ev)=>updateCorners(t,ev.clientX,ev.clientY);
+        const onLeave=()=>{
+          const s=cns.cornerSize, pos=[{x:-1.5*s,y:-1.5*s},{x:.5*s,y:-1.5*s},{x:.5*s,y:.5*s},{x:-1.5*s,y:.5*s}];
+          const tl=gsap.timeline(); corners.forEach((corner,i)=>tl.to(corner,{x:pos[i].x,y:pos[i].y,duration:.28,ease:'power3.out'},0));
+          const rot=gsap.getProperty(cursor,'rotation')%360; spinTl.kill(); spinTl=gsap.timeline({repeat:-1}).to(cursor,{rotation:'+=360',duration:2,ease:'none'});
+          gsap.to(cursor,{rotation:rot+360,duration:2*(1-rot/360),ease:'none',onComplete:()=>spinTl.restart()});
+          t.removeEventListener('mousemove',onMove);
+        };
+        t.addEventListener('mousemove',onMove);
+        t.addEventListener('mouseleave',onLeave,{once:true});
+      }
+      window.addEventListener('mouseover',(e)=>{ const el=e.target.closest('.cursor-target, button, .btn'); if(el) enter(el); },{passive:true});
+      window.addEventListener('beforeunload',()=>{ document.body.style.cursor=orig; spinTl?.kill(); window.removeEventListener('mousemove',mm); });
+    })();
+  </script>
+</body>
+</html>
